@@ -168,8 +168,23 @@ def validate_request(payload):
     errors += [f"unknown field: {k}" for k in sorted((k for k in payload if k not in known), key=str)]
     return (None, errors) if errors else (row, [])
 
-# Step 7 - save_artifact (not yet solved)
-# TODO: implement
+# Step 7 - save_artifact
+import io
+import torch
+
+
+def save_artifact(model, metadata):
+    """Bytes holding the state dict, the hidden width and the metadata."""
+    buffer = io.BytesIO()
+    torch.save(
+        {
+            "state_dict": model.state_dict(),
+            "hidden": model.layers[0].out_features,
+            "metadata": dict(metadata),
+        },
+        buffer,
+    )
+    return buffer.getvalue()
 
 # Step 8 - load_artifact (not yet solved)
 # TODO: implement
