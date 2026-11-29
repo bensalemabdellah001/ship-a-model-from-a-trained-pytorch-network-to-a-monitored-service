@@ -215,8 +215,21 @@ def export_model(model, example_input):
     torch.jit.save(traced,buffer)
     return buffer.getvalue()
 
-# Step 10 - batch_predict (not yet solved)
-# TODO: implement
+# Step 10 - batch_predict
+import numpy as np
+import torch
+
+
+def batch_predict(model, rows, max_batch=32):
+    """(probs in request order, number of forward passes), chunks of at most max_batch."""
+    if max_batch <1:
+        raise ValueError("max_batch must be at least 1")
+    probs, calls = [],0
+    for start in range(0, len(rows), max_batch):
+        chunk  = rows[start:start+max_batch]
+        probs.extend(predict_proba(model, chunk).tolist())
+        calls +=1
+    return probs, calls
 
 # Step 11 - quantize_weights (not yet solved)
 # TODO: implement
