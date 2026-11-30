@@ -300,6 +300,29 @@ def drift_report(reference, live, names, bins=10, threshold=0.2):
             drifted.append(name)
     return {"psi": psi, "drifted": drifted}
 
-# Step 13 - shadow_compare (not yet solved)
-# TODO: implement
+# Step 13 - shadow_compare
+import numpy as np
+
+
+def shadow_compare(prod_probs, cand_probs, labels, min_labeled=200, min_gain=0.01, threshold=0.5):
+    """Agreement, accuracies on labeled requests, and promote / hold / reject."""
+    prod_pred = np.asarray(prod_probs, dtype=float) >= threshold
+    cand_pred = np.asarray(cand_probs, dtype=float) >= threshold
+    labels = np.asarray(labels, dtype=float)
+
+    known = ~np.isnan(labels)
+    labeled = int(known.sum())
+    agreement = float(np.mean(prod_pred == cand_pred)) if len(labels) else None
+
+    if labeled < min_labeled:
+        return {"agreement": agreement, "labeled": labeled,
+                "prod_accuracy": None, "cand_accuracy": None, "decision": "hold"}
+
+    truth = labels[known] == 1.0
+    prod_acc = float(np.mean(prod_pred[known] == truth))
+    cand_acc = float(np.mean(cand_pred[known] == truth))
+    promote = cand_acc - prod_acc >= min_gain - 1e-12
+    return {"agreement": agreement, "labeled": labeled,
+            "prod_accuracy": prod_acc, "cand_accuracy": cand_acc,
+            "decision": "promote" if promote else "reject"}
 
